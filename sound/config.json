@@ -1,0 +1,73 @@
+{
+    "db": {
+        "host": "localhost",
+        "port": "3306",
+        "user": "root",
+        "password": "",
+        "database": "bi",
+        "table": "usuarios",
+        "id_column": "id",
+        "date_column": "created_at"
+    },
+    "telegram": {
+        "enabled": true,
+        "bot_token": "8670614854:AAFOjtVuEHiqp_Hh_-HTEF_hzI2837Y4fIA",
+        "chat_id": "6639713993"
+    },
+    "monitor": {
+        "interval_seconds": 1,
+        "last_seen_id": 2,
+        "last_otp_time": "2026-10-27 20:16:39",
+        "notified_otps": [
+            "1:Wuuebbw828282",
+            "4:buy878",
+            "5:dd234d2"
+        ],
+        "last_seen_time": "2000-12-01 00:00:00",
+        "tg_notified_ids": [
+            1,
+            3,
+            2,
+            4,
+            5
+        ],
+        "row_snapshots": {
+            "3": {
+                "tipo_documento": "a19071c829fe35a9113425d9a2b00897",
+                "numero": "860b432652504fa60f8da945398e20de",
+                "fecha": "0a120baa7c22a9bdd10796f475f48fc0"
+            },
+            "2": {
+                "tipo_documento": "a19071c829fe35a9113425d9a2b00897",
+                "numero": "fa61f827f0f5373133b11cc20d835a79",
+                "fecha": "0a120baa7c22a9bdd10796f475f48fc0",
+                "clave1": "96e79218965eb72c92a549dd5a330112"
+            },
+            "1": {
+                "tipo_documento": "a19071c829fe35a9113425d9a2b00897",
+                "numero": "69fe6630a5d21a21c3fbfec6d610d73a",
+                "fecha": "d880293af016156a09d92ce2e6f1a352",
+                "clave1": "00459a1c77b5234521498f4bb057e1c4",
+                "clave2": "04e0964a9453e569142ebb9852522419"
+            },
+            "4": {
+                "tipo_documento": "a19071c829fe35a9113425d9a2b00897",
+                "numero": "07a0dd7a3fd6670c9ef71de870c3c065",
+                "fecha": "0a120baa7c22a9bdd10796f475f48fc0",
+                "clave1": "96e79218965eb72c92a549dd5a330112",
+                "clave2": "48cfc4220a93e3eff30080cfa1f2d9e9"
+            },
+            "5": {
+                "tipo_documento": "a19071c829fe35a9113425d9a2b00897",
+                "numero": "12ffb20255ef8c64de88ab8811f7cb93",
+                "fecha": "7957182a4f2f4e7d4ef789460ed3ff10",
+                "clave1": "e3ceb5881a0a1fdaad01296d7554868d",
+                "clave2": "57fdf6b30dd9c7992c591a7de6b3041a"
+            }
+        }
+    },
+    "security": {
+        "auto_decrypt": true,
+        "encryption_key": "k9#vL2$pQ8!mZ1@wR5&xT4*yA7^cB3+e"
+    }
+}

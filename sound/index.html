@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SoundAlert Pro - Monitor de Base de Datos y Notificaciones</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #0B0F19;
+            --bg-surface: #111827;
+            --bg-card: rgba(17, 24, 39, 0.75);
+            --bg-card-hover: rgba(31, 41, 55, 0.85);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-focus: rgba(99, 102, 241, 0.5);
+            
+            --primary: #6366F1;
+            --primary-hover: #4F46E5;
+            --primary-glow: rgba(99, 102, 241, 0.35);
+
+            --emerald: #10B981;
+            --emerald-glow: rgba(16, 185, 129, 0.3);
+            --amber: #F59E0B;
+            --rose: #F43F5E;
+            --rose-glow: rgba(244, 63, 94, 0.35);
+            
+            --text-main: #F9FAFB;
+            --text-muted: #9CA3AF;
+            --text-dim: #6B7280;
+
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.1) 0%, transparent 40%);
+            background-attachment: fixed;
+            line-height: 1.5;
+            padding-bottom: 60px;
+        }
+
+        /* Glassmorphism container */
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+
+        /* Header Navigation */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, #6366F1, #A855F7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 8px 20px var(--primary-glow);
+            animation: pulse-soft 3s infinite alternate;
+        }
+
+        @keyframes pulse-soft {
+            0% { transform: scale(1); box-shadow: 0 8px 20px var(--primary-glow); }
+            100% { transform: scale(1.05); box-shadow: 0 12px 28px rgba(168, 85, 247, 0.45); }
+        }
+
+        .brand-text h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #FFFFFF, #CBD5E1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-text p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* Audio Activation Button */
+        .btn-audio-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+        }
+
+        .btn-audio-toggle.active {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 8px 20px var(--emerald-glow);
+        }
+
+        .btn-audio-toggle:hover {
+            transform: translateY(-2px);
+        }
+
+        .ip-badge {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ip-badge code {
+            color: #38BDF8;
+            font-weight: 600;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary);
+            opacity: 0.8;
+        }
+
+        .stat-card.emerald::before { background: var(--emerald); }
+        .stat-card.amber::before { background: var(--amber); }
+        .stat-card.rose::before { background: var(--rose); }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .stat-sub {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot-green { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+        .dot-amber { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+        .dot-rose { background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+
+        /* Sound selector bar */
+        .sound-bar {
+            padding: 16px 20px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .sound-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .select-custom {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-family: inherit;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .select-custom:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-test-sound {
+            background: rgba(99, 102, 241, 0.15);
+            color: #A5B4FC;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-test-sound:hover {
+            background: rgba(99, 102, 241, 0.3);
+            color: white;
+        }
+
+        /* Tabs Navigation */
+        .tabs-header {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0 16px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 14px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .tab-btn.active {
+            color: #818CF8;
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 4px 16px 20px 16px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Action Toolbar */
+        .action-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 22px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.92rem;
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366F1, #4F46E5);
+            color: white;
+            box-shadow: 0 8px 24px var(--primary-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-simulate {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            color: #111827;
+            font-weight: 700;
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+        }
+
+        .btn-simulate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(245, 158, 11, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Live Alert Feed */
+        .feed-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-height: 200px;
+        }
+
+        .empty-feed {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text-dim);
+            border: 2px dashed var(--border-subtle);
+            border-radius: var(--radius-md);
+        }
+
+        .alert-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--emerald);
+            border-radius: var(--radius-md);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            animation: slideIn 0.4s ease;
+            transition: all 0.2s;
+        }
+
+        .alert-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .alert-details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .alert-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34D399;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .alert-data {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .alert-time {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+
+        .alert-card.is-waiting {
+            border-left-color: var(--amber);
+        }
+
+        .alert-card.is-complete {
+            border-left-color: var(--emerald);
+        }
+
+        .alert-card.card-pulse {
+            animation: cardHighlight 1.2s ease;
+        }
+
+        @keyframes cardHighlight {
+            0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.14); }
+            100% { box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); background: rgba(255, 255, 255, 0.03); }
+        }
+
+        .fields-grid {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .field-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.86rem;
+        }
+
+        .field-label {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .field-val {
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+
+        .field-val.is-secret {
+            background: rgba(245, 158, 11, 0.2);
+            color: #FCD34D;
+            padding: 1px 7px;
+            border-radius: 5px;
+        }
+
+        .field-val.is-otp {
+            background: #FEF08A;
+            color: #854D0E;
+            padding: 1px 8px;
+            border-radius: 5px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .field-waiting {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #FBBF24;
+            font-style: italic;
+            font-size: 0.82rem;
+            font-weight: 600;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px dashed rgba(245, 158, 11, 0.35);
+            padding: 1px 8px;
+            border-radius: 6px;
+        }
+
+        .waiting-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #FBBF24;
+            display: inline-block;
+            animation: blinkWaiting 1.2s infinite ease-in-out;
+        }
+
+        @keyframes blinkWaiting {
+            0%, 100% { opacity: 0.25; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .field-chip.field-just-arrived {
+            border-color: rgba(16, 185, 129, 0.7);
+            background: rgba(16, 185, 129, 0.16);
+            animation: fieldPop 0.6s ease;
+        }
+
+        .field-new-tag {
+            background: #10B981;
+            color: #06281E;
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 1px 5px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        @keyframes fieldPop {
+            0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+            60% { transform: scale(1.04); box-shadow: 0 0 14px rgba(16, 185, 129, 0.45); }
+            100% { transform: scale(1); box-shadow: none; }
+        }
+
+        /* Form Controls */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .form-input {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            color: var(--text-main);
+            font-size: 0.92rem;
+            font-family: inherit;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .form-helper {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+        }
+
+        /* Step Guide */
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin: 24px 0;
+        }
+
+        .step-box {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            position: relative;
+        }
+
+        .step-num {
+            width: 28px;
+            height: 28px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+
+        .step-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 6px;
+            color: #FFFFFF;
+        }
+
+        .step-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Toast Notifications */
+        #toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: #1E293B;
+            border: 1px solid var(--border-subtle);
+            color: white;
+            padding: 14px 20px;
+            border-radius: var(--radius-md);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            animation: toastIn 0.3s ease;
+        }
+
+        .toast-success { border-left: 4px solid var(--emerald); }
+        .toast-error { border-left: 4px solid var(--rose); }
+
+        @keyframes toastIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Sound Wave Animation */
+        .sound-wave {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            height: 18px;
+        }
+
+        .wave-bar {
+            width: 3px;
+            background: #34D399;
+            border-radius: 2px;
+            animation: wave 1s infinite ease-in-out;
+        }
+
+        .wave-bar:nth-child(1) { height: 6px; animation-delay: 0.1s; }
+        .wave-bar:nth-child(2) { height: 14px; animation-delay: 0.2s; }
+        .wave-bar:nth-child(3) { height: 18px; animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { height: 10px; animation-delay: 0.4s; }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.4); }
+            50% { transform: scaleY(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- HEADER -->
+        <header>
+            <div class="brand">
+                <div class="brand-icon">🔔</div>
+                <div class="brand-text">
+                    <h1>SoundAlert Pro</h1>
+                    <p>Alerta con sonido instantáneo en PC y Móvil ante nuevos datos</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <div class="ip-badge" title="Abre este enlace desde tu celular conectado a la misma red Wi-Fi">
+                    <span>📱 Abrir en Celular:</span>
+                    <code id="local-ip-link">http://localhost/sound/</code>
+                </div>
+
+                <button id="btn-audio-activate" class="btn-audio-toggle">
+                    <span id="audio-icon">🔇</span>
+                    <span id="audio-text">Activar Sonido en Navegador</span>
+                </button>
+            </div>
+        </header>
+
+        <div id="server-warning-banner" style="display: none; margin-bottom: 18px; padding: 14px 18px; border-radius: var(--radius-md); background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.45); color: #FECDD3; font-size: 0.9rem; line-height: 1.5;"></div>
+
+        <!-- SOUND CONTROL BAR -->
+        <div class="glass-panel sound-bar">
+            <div class="sound-controls">
+                <span style="font-weight: 600; font-size: 0.88rem; color: #CBD5E1;">🔊 Tono de Alerta:</span>
+                <select id="sound-type" class="select-custom">
+                    <option value="chime">🔔 Campana Sonora Cristalina</option>
+                    <option value="siren">🚨 Sirena de Emergencia</option>
+                    <option value="cash">💰 Caja Registradora / Éxito</option>
+                    <option value="cyber">⚡ Pulso Futurista</option>
+                </select>
+
+                <button id="btn-test-sound" class="btn-test-sound">
+                    ▶ Probar Sonido
+                </button>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 0.82rem; color: var(--text-dim);">Volumen:</span>
+                <input type="range" id="sound-volume" min="0.1" max="1" step="0.05" value="0.8" style="accent-color: var(--primary); cursor: pointer;">
+            </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stats-grid">
+            <div class="glass-panel stat-card emerald">
+                <div class="stat-header">
+                    <span>Vigilancia Web</span>
+                    <span id="monitor-dot" class="dot dot-green"></span>
+                </div>
+                <div class="stat-value" id="monitor-status-text">Activo</div>
+                <div class="stat-sub">
+                    <span id="sound-wave-box" class="sound-wave">
+                        <span class="wave-bar"></span>
+                        <span class="wave-bar"></span>
+                        <span class="wave-bar"></span>
+                        <span class="wave-bar"></span>
+                    </span>
+                    <span>Sondeo cada <b id="stat-interval">3s</b></span>
+                </div>
+            </div>
+
+            <div class="glass-panel stat-card">
+                <div class="stat-header">
+                    <span>Último ID Monitoreado</span>
+                    <span>#️⃣</span>
+                </div>
+                <div class="stat-value" id="stat-last-id">0</div>
+                <div class="stat-sub">Tabla: <code id="stat-table" style="color: #A5B4FC;">pedidos</code></div>
+            </div>
+
+            <div class="glass-panel stat-card amber">
+                <div class="stat-header">
+                    <span>Alertas Recibidas</span>
+                    <span>⚡</span>
+                </div>
+                <div class="stat-value" id="stat-alert-count">0</div>
+                <div class="stat-sub">En esta sesión</div>
+            </div>
+
+            <div class="glass-panel stat-card rose">
+                <div class="stat-header">
+                    <span>Push Telegram (PC/Móvil)</span>
+                    <span id="telegram-dot" class="dot dot-amber"></span>
+                </div>
+                <div class="stat-value" id="stat-telegram-status" style="font-size: 1.3rem;">Pendiente</div>
+                <div class="stat-sub" id="stat-telegram-desc">Pantalla bloqueada</div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTAINER WITH TABS -->
+        <div class="glass-panel">
+            <div class="tabs-header">
+                <button class="tab-btn active" data-tab="tab-monitor">
+                    <span>📡 Monitoreo en Vivo</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-db">
+                    <span>🗄️ Base de Datos MySQL</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-telegram">
+                    <span>📱 Notificación Push (Telegram)</span>
+                </button>
+                <button class="tab-btn" data-tab="tab-daemon">
+                    <span>⚙️ Modo Segundo Plano (24/7)</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: MONITOR EN VIVO -->
+            <div id="tab-monitor" class="tab-content active">
+                <div class="action-toolbar">
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <button id="btn-toggle-monitor" class="btn-action btn-primary">
+                            <span>⏸ Pausar Vigilancia</span>
+                        </button>
+                        <button id="btn-simulate-insert" class="btn-action btn-simulate">
+                            <span>⚡ Probar Ahora (Insertar Dato Simulado)</span>
+                        </button>
+                    </div>
+
+                    <button id="btn-reset-pointer" class="btn-action btn-secondary" title="Sincroniza el puntero con el ID máximo actual de la tabla">
+                        <span>🔄 Sincronizar al Último ID</span>
+                    </button>
+                </div>
+
+                <div style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+                    <h3 style="font-size: 1rem; font-weight: 700; color: #E2E8F0;">Historial de Nuevos Registros</h3>
+                    <span id="live-indicator" style="font-size: 0.8rem; color: #34D399;">● Vigilando en tiempo real</span>
+                </div>
+
+                <div class="feed-container" id="alert-feed">
+                    <div class="empty-feed" id="empty-state">
+                        <div style="font-size: 2.2rem; margin-bottom: 10px;">👂</div>
+                        <h4 style="color: #E2E8F0; margin-bottom: 6px;">Esperando nuevos registros en la base de datos...</h4>
+                        <p style="font-size: 0.85rem; max-width: 480px; margin: 0 auto;">
+                            Cuando entre una nueva fila a tu base de datos, <b>sonará la alerta de inmediato</b> y aparecerá aquí.
+                            <br>Haz clic en el botón naranja <b>"⚡ Probar Ahora"</b> para comprobarlo.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: CONFIGURACIÓN BD -->
+            <div id="tab-db" class="tab-content">
+                <div style="margin-bottom: 20px;">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 4px;">Conexión a tu Base de Datos MySQL</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">Indica los datos de la base de datos que deseas vigilar.</p>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Servidor / Host</label>
+                        <input type="text" id="cfg-db-host" class="form-input" placeholder="localhost">
+                        <span class="form-helper">Usa 'localhost' para XAMPP local o la IP de tu servidor MySQL.</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Puerto</label>
+                        <input type="text" id="cfg-db-port" class="form-input" placeholder="3306">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Usuario</label>
+                        <input type="text" id="cfg-db-user" class="form-input" placeholder="root">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" id="cfg-db-pass" class="form-input" placeholder="(en blanco para XAMPP por defecto)">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Nombre de Base de Datos</label>
+                        <input type="text" id="cfg-db-name" class="form-input" placeholder="mi_negocio">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Tabla a Vigilar</label>
+                        <input type="text" id="cfg-db-table" class="form-input" placeholder="users" list="tables-list">
+                        <datalist id="tables-list"></datalist>
+                        <div id="detected-tables-box" style="margin-top: 8px; font-size: 0.82rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;"></div>
+                        <span class="form-helper">Nombre exacto de la tabla en MySQL (ej: <code>users</code>).</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Columna Autoincremental (ID)</label>
+                        <input type="text" id="cfg-db-id" class="form-input" placeholder="id">
+                        <span class="form-helper">Columna clave que aumenta con cada nuevo registro (ej: id, id_pedido).</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Intervalo de Verificación (segundos)</label>
+                        <input type="number" id="cfg-interval" class="form-input" min="1" max="60" value="1">
+                        <span class="form-helper">1 segundo = detección inmediata en tiempo real.</span>
+                    </div>
+
+                    <div class="form-group" style="grid-column: 1 / -1; margin-top: 10px; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25); border-radius: var(--radius-sm); padding: 14px;">
+                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; margin-bottom: 6px;">
+                            <input type="checkbox" id="cfg-auto-decrypt" checked style="width: 18px; height: 18px; accent-color: var(--primary);">
+                            <span style="font-weight: 700; color: #FFFFFF;">🔓 Desencriptar automáticamente contraseñas y claves dinámicas (AES-256)</span>
+                        </label>
+                        <span class="form-helper" style="display: block; margin-bottom: 10px;">Convierte los textos cifrados (como contraseñas y OTP dinámicos) en texto plano legible en Telegram y en la pantalla.</span>
+                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <label class="form-label" style="margin: 0; white-space: nowrap; font-size: 0.82rem;">Llave de Cifrado:</label>
+                            <input type="text" id="cfg-encryption-key" class="form-input" style="flex: 1; min-width: 260px; padding: 6px 12px; font-size: 0.85rem;" placeholder="k9#vL2$pQ8!mZ1@wR5&xT4*yA7^cB3+e">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button id="btn-test-db" class="btn-action btn-secondary">
+                        <span>🔍 Probar Conexión MySQL</span>
+                    </button>
+                    <button id="btn-save-db" class="btn-action btn-primary">
+                        <span>💾 Guardar Cambios</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 3: CONFIGURACIÓN TELEGRAM -->
+            <div id="tab-telegram" class="tab-content">
+                <div style="margin-bottom: 20px;">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 4px;">Sonido y Push en Móvil y PC (Incluso con Pantalla Bloqueada)</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">
+                        Telegram te permite recibir notificaciones instantáneas con el sonido que tú elijas en tu celular y en tu computadora de forma 100% gratuita.
+                    </p>
+                </div>
+
+                <div class="steps-container">
+                    <div class="step-box">
+                        <div class="step-num">1</div>
+                        <div class="step-title">Crear tu Bot</div>
+                        <div class="step-desc">
+                            En Telegram busca a <b>@BotFather</b>, escribe <code>/newbot</code>, dale un nombre y copia el <b>HTTP API Token</b>.
+                        </div>
+                    </div>
+
+                    <div class="step-box">
+                        <div class="step-num">2</div>
+                        <div class="step-title">Obtener tu Chat ID</div>
+                        <div class="step-desc">
+                            En Telegram busca a <b>@userinfobot</b> y dale a Iniciar. Te responderá con tu <b>Id</b> numérico.
+                        </div>
+                    </div>
+
+                    <div class="step-box">
+                        <div class="step-num">3</div>
+                        <div class="step-title">Personalizar el Sonido</div>
+                        <div class="step-desc">
+                            En la app de Telegram de tu celular: ve al chat con tu bot > pulsa su nombre > Notificaciones > Personalizar > <b>Sonido</b> (elige sirena o timbre fuerte).
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" id="cfg-tg-enabled" checked style="width: 18px; height: 18px; accent-color: var(--primary);">
+                            <span style="font-weight: 600;">Habilitar Notificaciones Push a Telegram con Sonido</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Telegram Bot Token</label>
+                        <input type="text" id="cfg-tg-token" class="form-input" placeholder="123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Chat ID de Telegram</label>
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" id="cfg-tg-chat" class="form-input" placeholder="Ej: 123456789">
+                            <button type="button" id="btn-detect-chat-id" class="btn-action btn-secondary" style="white-space: nowrap; font-size: 0.82rem; padding: 0 14px;">
+                                <span>🔍 Detectar ID</span>
+                            </button>
+                        </div>
+                        <span class="form-helper">Tu ID numérico. Búscalo con <b>@userinfobot</b> o pulsa Detectar ID (después de dar Iniciar en tu bot).</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                    <button id="btn-test-telegram" class="btn-action btn-simulate">
+                        <span>📲 Enviar Alerta de Prueba a Móvil y PC</span>
+                    </button>
+                    <button id="btn-save-telegram" class="btn-action btn-primary">
+                        <span>💾 Guardar Configuración de Telegram</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 4: MODO SEGUNDO PLANO 24/7 -->
+            <div id="tab-daemon" class="tab-content">
+                <div style="margin-bottom: 20px;">
+                    <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 4px;">Monitoreo Continuo 24/7 sin Navegador</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">
+                        Si no quieres tener la página web abierta todo el día, puedes ejecutar el vigilante en segundo plano en tu computadora.
+                    </p>
+                </div>
+
+                <div style="background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px; margin-bottom: 20px;">
+                    <h4 style="color: #38BDF8; margin-bottom: 10px;">Opción 1: Con 1 solo clic en Windows</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">
+                        Hemos creado un archivo ejecutable en tu carpeta de proyecto. Solo debes hacerle doble clic:
+                    </p>
+                    <div style="background: #000; border-radius: var(--radius-sm); padding: 12px; font-family: monospace; color: #34D399; font-size: 0.9rem;">
+                        c:\xampp\htdocs\sound\iniciar_vigilante.bat
+                    </div>
+                </div>
+
+                <div style="background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 20px;">
+                    <h4 style="color: #A78BFA; margin-bottom: 10px;">Opción 2: Ejecutar por Consola de Comandos</h4>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">
+                        Abre una terminal en esta carpeta y corre el script demonio:
+                    </p>
+                    <div style="background: #000; border-radius: var(--radius-sm); padding: 12px; font-family: monospace; color: #FCD34D; font-size: 0.9rem;">
+                        c:\xampp\php\php.exe daemon.php
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST CONTAINER -->
+    <div id="toast-container"></div>
+
+    <script>
+        // Web Audio API Synthesizer (Zero dependencies, guaranteed to sound crystal clear)
+        let audioCtx = null;
+        let isAudioUnlocked = false;
+        let isMonitoring = true;
+        let monitorIntervalTimer = null;
+        let alertCounter = 0;
+        let appConfig = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        // Tones synthesizer
+        function playAlertSound(type = 'chime') {
+            const ctx = getAudioContext();
+            const volumeVal = parseFloat(document.getElementById('sound-volume').value) || 0.8;
+            const now = ctx.currentTime;
+
+            if (type === 'chime') {
+                // Cristal bell chime
+                const freqs = [587.33, 880, 1174.66, 1760]; // D5, A5, D6, A6
+                freqs.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+
+                    gain.gain.setValueAtTime(0, now + idx * 0.08);
+                    gain.gain.linearRampToValueAtTime(volumeVal * 0.35, now + idx * 0.08 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 1.2);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 1.2);
+                });
+            } else if (type === 'siren') {
+                // Emergency alert siren
+                for (let i = 0; i < 3; i++) {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    const startTime = now + i * 0.28;
+
+                    osc.frequency.setValueAtTime(650, startTime);
+                    osc.frequency.linearRampToValueAtTime(1050, startTime + 0.14);
+                    osc.frequency.linearRampToValueAtTime(650, startTime + 0.28);
+
+                    gain.gain.setValueAtTime(volumeVal * 0.3, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.28);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.28);
+                }
+            } else if (type === 'cash') {
+                // Cash register sound
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(987.77, now); // B5
+                gain.gain.setValueAtTime(volumeVal * 0.4, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+
+                const osc2 = ctx.createOscillator();
+                const gain2 = ctx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(1318.51, now + 0.12); // E6
+                gain2.gain.setValueAtTime(volumeVal * 0.5, now + 0.12);
+                gain2.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+                osc2.connect(gain2);
+                gain2.connect(ctx.destination);
+                osc2.start(now + 0.12);
+                osc2.stop(now + 1.2);
+            } else if (type === 'cyber') {
+                // High-tech pulse blip
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.exponentialRampToValueAtTime(1760, now + 0.18);
+
+                gain.gain.setValueAtTime(volumeVal * 0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.innerHTML = `<span>${type === 'success' ? '✅' : '⚠️'}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Automatic and Manual Audio Unlock
+        const btnAudio = document.getElementById('btn-audio-activate');
+        function unlockAudio(showNotification = false) {
+            const ctx = getAudioContext();
+            if (ctx.state === 'suspended') {
+                ctx.resume();
+            }
+            if (!isAudioUnlocked) {
+                isAudioUnlocked = true;
+                if (btnAudio) {
+                    btnAudio.classList.add('active');
+                    document.getElementById('audio-icon').textContent = '🔊';
+                    document.getElementById('audio-text').textContent = 'Sonido Activado';
+                }
+                if (showNotification) {
+                    playAlertSound(document.getElementById('sound-type').value);
+                    showToast('¡Sonido del navegador activado correctamente!');
+                }
+            }
+        }
+
+        btnAudio.addEventListener('click', () => unlockAudio(true));
+        document.addEventListener('click', () => unlockAudio(false), { once: false });
+        document.addEventListener('keydown', () => unlockAudio(false), { once: false });
+        document.addEventListener('touchstart', () => unlockAudio(false), { passive: true });
+
+        function renderAvailableTables(tables) {
+            const dataList = document.getElementById('tables-list');
+            const box = document.getElementById('detected-tables-box');
+            if (!box || !tables || !Array.isArray(tables) || tables.length === 0) return;
+            
+            if (dataList) {
+                dataList.innerHTML = '';
+                tables.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t;
+                    dataList.appendChild(opt);
+                });
+            }
+
+            box.innerHTML = '<span style="color: var(--text-dim); margin-right: 4px;">Tablas detectadas:</span>';
+            tables.forEach(t => {
+                const badge = document.createElement('span');
+                badge.style.cssText = 'background: rgba(99, 102, 241, 0.2); color: #A5B4FC; border: 1px solid rgba(99, 102, 241, 0.4); padding: 3px 10px; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; transition: all 0.2s;';
+                badge.textContent = t;
+                badge.title = 'Haz clic para seleccionar ' + t;
+                badge.onmouseover = () => { badge.style.background = 'rgba(99, 102, 241, 0.45)'; badge.style.color = '#FFFFFF'; };
+                badge.onmouseout = () => { badge.style.background = 'rgba(99, 102, 241, 0.2)'; badge.style.color = '#A5B4FC'; };
+                badge.onclick = () => {
+                    document.getElementById('cfg-db-table').value = t;
+                    showToast(`Tabla seleccionada: ${t}`);
+                };
+                box.appendChild(badge);
+            });
+        }
+
+        // Test Sound Button
+        document.getElementById('btn-test-sound').addEventListener('click', () => {
+            getAudioContext();
+            playAlertSound(document.getElementById('sound-type').value);
+            showToast('Reproduciendo tono de prueba...');
+        });
+
+        // Tab Navigation
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                const targetId = btn.getAttribute('data-tab');
+                document.getElementById(targetId).classList.add('active');
+            });
+        });
+
+        function showServerWarning(msg) {
+            const banner = document.getElementById('server-warning-banner');
+            if (banner) {
+                banner.innerHTML = msg;
+                banner.style.display = 'block';
+            }
+        }
+
+        if (window.location.protocol === 'file:') {
+            showServerWarning('⚠️ <b>Modo archivo local detectado (<code>file://</code>):</b> Estás abriendo <code>index.html</code> directamente sin servidor web. Para que <code>api.php</code> y MySQL funcionen, ábrelo desde Apache/XAMPP (<code>http://localhost/sound/</code>) o desde tu dominio web.');
+        }
+
+        async function apiFetch(url, options = {}) {
+            if (window.location.protocol === 'file:') {
+                throw new Error('No se puede conectar con api.php desde file://. Abre la página usando http://localhost/sound/ o tu dominio web.');
+            }
+            const res = await fetch(url, options);
+            const rawText = await res.text();
+            if (rawText.trim().startsWith('<?php') || rawText.trim().startsWith('<?=')) {
+                const msg = '⚠️ <b>El servidor no está ejecutando PHP:</b> <code>api.php</code> devolvió código fuente en lugar de JSON. Abre el sistema mediante Apache/XAMPP o un servidor con PHP.';
+                showServerWarning(msg);
+                throw new Error('El servidor no está ejecutando PHP (api.php devolvió código fuente).');
+            }
+            try {
+                return JSON.parse(rawText);
+            } catch (parseErr) {
+                throw new Error(`Respuesta inválida de api.php (HTTP ${res.status}). Verifica que api.php exista en la misma carpeta y no tenga errores en el servidor.`);
+            }
+        }
+
+        // Load Config from Server
+        async function loadConfig() {
+            try {
+                const data = await apiFetch('api.php?action=get_config');
+                if (data.success && data.config) {
+                    appConfig = data.config;
+                    // Populate BD Form
+                    document.getElementById('cfg-db-host').value = appConfig.db.host || 'localhost';
+                    document.getElementById('cfg-db-port').value = appConfig.db.port || '3306';
+                    document.getElementById('cfg-db-user').value = appConfig.db.user || 'root';
+                    document.getElementById('cfg-db-pass').value = appConfig.db.password || '';
+                    document.getElementById('cfg-db-name').value = appConfig.db.database || '';
+                    document.getElementById('cfg-db-table').value = appConfig.db.table || 'pedidos';
+                    document.getElementById('cfg-db-id').value = appConfig.db.id_column || 'id';
+                    document.getElementById('cfg-interval').value = appConfig.monitor.interval_seconds || 3;
+
+                    // Populate Security Form
+                    if (appConfig.security) {
+                        if (document.getElementById('cfg-auto-decrypt')) {
+                            document.getElementById('cfg-auto-decrypt').checked = (appConfig.security.auto_decrypt !== false);
+                        }
+                        if (document.getElementById('cfg-encryption-key')) {
+                            document.getElementById('cfg-encryption-key').value = appConfig.security.encryption_key || 'k9#vL2$pQ8!mZ1@wR5&xT4*yA7^cB3+e';
+                        }
+                    }
+
+                    // Populate Telegram Form
+                    document.getElementById('cfg-tg-enabled').checked = !!appConfig.telegram.enabled;
+                    document.getElementById('cfg-tg-token').value = appConfig.telegram.bot_token || '';
+                    document.getElementById('cfg-tg-chat').value = appConfig.telegram.chat_id || '';
+
+                    // Update UI Stats
+                    document.getElementById('stat-last-id').textContent = appConfig.monitor.last_seen_id || 0;
+                    document.getElementById('stat-table').textContent = appConfig.db.table || 'pedidos';
+                    document.getElementById('stat-interval').textContent = (appConfig.monitor.interval_seconds || 3) + 's';
+
+                    if (appConfig.telegram.enabled && appConfig.telegram.bot_token && appConfig.telegram.chat_id) {
+                        document.getElementById('telegram-dot').className = 'dot dot-green';
+                        document.getElementById('stat-telegram-status').textContent = 'Conectado';
+                        document.getElementById('stat-telegram-desc').textContent = 'Listo en Móvil y PC';
+                    } else {
+                        document.getElementById('telegram-dot').className = 'dot dot-amber';
+                        document.getElementById('stat-telegram-status').textContent = 'Sin Configurar';
+                        document.getElementById('stat-telegram-desc').textContent = 'Configura el Token';
+                    }
+
+                    // Detectar tablas existentes en segundo plano
+                    if (appConfig.db && appConfig.db.database) {
+                        apiFetch('api.php?action=test_db', {
+                            method: 'POST',
+                            headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({ db: appConfig.db })
+                        }).then(d => {
+                            if (d.success && d.tables) {
+                                renderAvailableTables(d.tables);
+                            }
+                        }).catch(() => {});
+                    }
+                }
+            } catch (err) {
+                console.error("Error cargando configuración:", err);
+            }
+        }
+
+        // Save DB Config
+        document.getElementById('btn-save-db').addEventListener('click', async () => {
+            const payload = {
+                db: {
+                    host: document.getElementById('cfg-db-host').value.trim(),
+                    port: document.getElementById('cfg-db-port').value.trim(),
+                    user: document.getElementById('cfg-db-user').value.trim(),
+                    password: document.getElementById('cfg-db-pass').value,
+                    database: document.getElementById('cfg-db-name').value.trim(),
+                    table: document.getElementById('cfg-db-table').value.trim(),
+                    id_column: document.getElementById('cfg-db-id').value.trim()
+                },
+                monitor: {
+                    interval_seconds: parseInt(document.getElementById('cfg-interval').value) || 1
+                },
+                security: {
+                    auto_decrypt: document.getElementById('cfg-auto-decrypt') ? document.getElementById('cfg-auto-decrypt').checked : true,
+                    encryption_key: document.getElementById('cfg-encryption-key') ? document.getElementById('cfg-encryption-key').value.trim() : 'k9#vL2$pQ8!mZ1@wR5&xT4*yA7^cB3+e'
+                }
+            };
+
+            try {
+                const data = await apiFetch('api.php?action=save_config', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                if (data.success) {
+                    showToast('Configuración de base de datos guardada');
+                    loadConfig().then(() => {
+                        const interval = Math.max(1, parseInt(document.getElementById('cfg-interval').value) || 1) * 1000;
+                        startMonitoringTimer(interval);
+                    });
+                } else {
+                    showToast(data.message || 'Error al guardar', 'error');
+                }
+            } catch (err) {
+                showToast(err.message || 'Error de red al guardar configuración', 'error');
+            }
+        });
+
+        // Test DB Connection
+        document.getElementById('btn-test-db').addEventListener('click', async () => {
+            const payload = {
+                db: {
+                    host: document.getElementById('cfg-db-host').value.trim(),
+                    port: document.getElementById('cfg-db-port').value.trim(),
+                    user: document.getElementById('cfg-db-user').value.trim(),
+                    password: document.getElementById('cfg-db-pass').value,
+                    database: document.getElementById('cfg-db-name').value.trim(),
+                    table: document.getElementById('cfg-db-table').value.trim()
+                }
+            };
+
+            try {
+                showToast('Probando conexión a MySQL...', 'success');
+                const data = await apiFetch('api.php?action=test_db', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                if (data.success) {
+                    if (data.tables) {
+                        renderAvailableTables(data.tables);
+                    }
+                    let msg = `¡Conexión MySQL exitosa! Base de datos: ${data.current_db || 'conectado'}`;
+                    if (data.table_exists) {
+                        msg += `. La tabla '${payload.db.table}' existe.`;
+                    } else if (payload.db.table) {
+                        msg += `. Aviso: La tabla '${payload.db.table}' aún no existe en MySQL.`;
+                    }
+                    showToast(msg, 'success');
+                } else {
+                    showToast(data.message || 'Fallo en la conexión MySQL', 'error');
+                }
+            } catch (err) {
+                showToast(err.message || 'Error al conectar con el servidor MySQL', 'error');
+            }
+        });
+
+        // Save Telegram Config
+        document.getElementById('btn-save-telegram').addEventListener('click', async () => {
+            const payload = {
+                telegram: {
+                    enabled: document.getElementById('cfg-tg-enabled').checked,
+                    bot_token: document.getElementById('cfg-tg-token').value.trim(),
+                    chat_id: document.getElementById('cfg-tg-chat').value.trim()
+                }
+            };
+
+            try {
+                const data = await apiFetch('api.php?action=save_config', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+                if (data.success) {
+                    showToast('Configuración de Telegram guardada');
+                    loadConfig();
+                } else {
+                    showToast(data.message || 'Error al guardar', 'error');
+                }
+            } catch (err) {
+                showToast(err.message || 'Error de red al guardar Telegram', 'error');
+            }
+        });
+
+        // Detect Chat ID Automatically
+        document.getElementById('btn-detect-chat-id').addEventListener('click', async () => {
+            const token = document.getElementById('cfg-tg-token').value.trim();
+            if (!token) {
+                showToast('Primero ingresa tu Token de Telegram', 'error');
+                return;
+            }
+
+            try {
+                showToast('Buscando mensajes enviados a tu bot...', 'success');
+                const data = await apiFetch('api.php?action=detect_chat_id', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ bot_token: token })
+                });
+                if (data.success && data.chat_id) {
+                    document.getElementById('cfg-tg-chat').value = data.chat_id;
+                    showToast(`¡Chat ID detectado (${data.name || 'OK'}): ${data.chat_id}! Recuerda guardar los cambios.`);
+                } else {
+                    showToast(data.message || 'No se encontró mensaje. Presiona Iniciar en tu bot en Telegram.', 'error');
+                }
+            } catch (err) {
+                showToast(err.message || 'Error al consultar a Telegram', 'error');
+            }
+        });
+
+        // Test Telegram Alert
+        document.getElementById('btn-test-telegram').addEventListener('click', async () => {
+            const token = document.getElementById('cfg-tg-token').value.trim();
+            const chatId = document.getElementById('cfg-tg-chat').value.trim();
+
+            if (!token || !chatId) {
+                showToast('Por favor ingresa tu Token y Chat ID de Telegram primero', 'error');
+                return;
+            }
+
+            try {
+                showToast('Enviando notificación con sonido a tu Telegram...', 'success');
+                const data = await apiFetch('api.php?action=test_telegram', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ bot_token: token, chat_id: chatId })
+                });
+                if (data.success) {
+                    showToast('¡Alerta enviada! Revisa el sonido en tu celular y PC');
+                    playAlertSound(document.getElementById('sound-type').value);
+                } else {
+                    showToast(data.message || 'Error de Telegram', 'error');
+                }
+            } catch (err) {
+                showToast(err.message || 'Error de red al enviar a Telegram', 'error');
+            }
+        });
+
+        // Simulate Insert
+        document.getElementById('btn-simulate-insert').addEventListener('click', async () => {
+            try {
+                showToast('Insertando nuevo registro simulado en MySQL...', 'success');
+                const data = await apiFetch('api.php?action=simulate_insert');
+                if (data.success) {
+                    showToast(`¡Insertado registro ID #${data.inserted_id} (${data.cliente})! Esperando detección...`);
+                    // Forzar comprobación inmediata
+                    checkDatabase();
+                } else {
+                    showToast(data.message || 'Error al simular registro', 'error');
+                }
+            } catch (err) {
+                showToast(err.message || 'Error al conectar con la base de datos', 'error');
+            }
+        });
+
+        // Reset Pointer
+        document.getElementById('btn-reset-pointer').addEventListener('click', async () => {
+            try {
+                const data = await apiFetch('api.php?action=reset_pointer');
+                if (data.success) {
+                    clientLastSeenId = null;
+                    clientNotifiedOtps.clear();
+                    clientRowSnapshots.clear();
+                    document.getElementById('stat-last-id').textContent = data.last_seen_id;
+                    showToast(`Puntero sincronizado al ID #${data.last_seen_id}`);
+                } else {
+                    showToast(data.message || 'Error al sincronizar puntero', 'error');
+                }
+            } catch (err) {
+                showToast(err.message || 'Error al sincronizar puntero', 'error');
+            }
+        });
+
+        // Web Worker Timer (No se congela cuando la pestaña está en segundo plano o minimizada)
+        let monitorWorker = null;
+        let fallbackTimer = null;
+
+        function startMonitoringTimer(intervalMs = 1000) {
+            stopMonitoringTimer();
+            if (window.Worker) {
+                try {
+                    const blob = new Blob([`
+                        let t = null;
+                        self.onmessage = function(e) {
+                            if (e.data.action === 'start') {
+                                if (t) clearInterval(t);
+                                t = setInterval(() => self.postMessage('tick'), e.data.interval || 1000);
+                            } else if (e.data.action === 'stop') {
+                                if (t) clearInterval(t);
+                                t = null;
+                            }
+                        };
+                    `], { type: 'application/javascript' });
+                    monitorWorker = new Worker(URL.createObjectURL(blob));
+                    monitorWorker.onmessage = function() {
+                        checkDatabase();
+                    };
+                    monitorWorker.postMessage({ action: 'start', interval: intervalMs });
+                    return;
+                } catch (e) {
+                    console.warn("Web Worker no disponible, usando setInterval clásico:", e);
+                }
+            }
+            fallbackTimer = setInterval(checkDatabase, intervalMs);
+        }
+
+        function stopMonitoringTimer() {
+            if (monitorWorker) {
+                monitorWorker.postMessage({ action: 'stop' });
+                monitorWorker.terminate();
+                monitorWorker = null;
+            }
+            if (fallbackTimer) {
+                clearInterval(fallbackTimer);
+                fallbackTimer = null;
+            }
+        }
+
+        // Toggle Monitoring
+        const btnToggleMonitor = document.getElementById('btn-toggle-monitor');
+        btnToggleMonitor.addEventListener('click', () => {
+            isMonitoring = !isMonitoring;
+            if (isMonitoring) {
+                btnToggleMonitor.innerHTML = '<span>⏸ Pausar Vigilancia</span>';
+                document.getElementById('monitor-status-text').textContent = 'Activo';
+                document.getElementById('monitor-dot').className = 'dot dot-green';
+                document.getElementById('live-indicator').textContent = '● Vigilando en tiempo real';
+                document.getElementById('live-indicator').style.color = '#34D399';
+                document.getElementById('sound-wave-box').style.display = 'inline-flex';
+                const interval = (appConfig && appConfig.monitor && appConfig.monitor.interval_seconds) ? Math.max(1, appConfig.monitor.interval_seconds) * 1000 : 1000;
+                startMonitoringTimer(interval);
+                showToast('Vigilancia en tiempo real reanudada');
+            } else {
+                btnToggleMonitor.innerHTML = '<span>▶ Reanudar Vigilancia</span>';
+                document.getElementById('monitor-status-text').textContent = 'Pausado';
+                document.getElementById('monitor-dot').className = 'dot dot-amber';
+                document.getElementById('live-indicator').textContent = '⏸ En pausa';
+                document.getElementById('live-indicator').style.color = '#F59E0B';
+                document.getElementById('sound-wave-box').style.display = 'none';
+                stopMonitoringTimer();
+                showToast('Vigilancia en pausa');
+            }
+        });
+
+        // Escape HTML helper
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            const div = document.createElement('div');
+            div.textContent = String(str);
+            return div.innerHTML;
+        }
+
+        // Helpers for progressive field display & movement detection
+        const SYSTEM_IGNORED_COLS = new Set(['created_at', 'updated_at', 'fecha_registro']);
+        const OPTIONAL_ONLY_IF_PRESENT = new Set(['ip', 'ip_address']);
+        const SECRET_COLS = new Set(['clave', 'password', 'pass', 'clave1']);
+        const OTP_COLS = new Set(['clave_dinamica', 'clave2', 'otp', 'dinamica', 'token']);
+
+        function isFieldEmpty(val) {
+            if (val === null || val === undefined) return true;
+            const s = String(val).trim();
+            return s === '' || s === '0000-00-00' || s === '0000-00-00 00:00:00';
+        }
+
+        function formatColLabel(col) {
+            const map = {
+                usuario: '👤 Usuario',
+                user: '👤 Usuario',
+                username: '👤 Usuario',
+                cliente: '👤 Cliente',
+                tipo_documento: '🪪 Tipo Doc',
+                numero: '🔢 Número',
+                documento: '🪪 Documento',
+                fecha: '📅 Fecha',
+                clave: '🔑 Clave',
+                password: '🔑 Contraseña',
+                pass: '🔑 Contraseña',
+                clave1: '🔑 Clave 1',
+                clave2: '⚡ Clave 2',
+                clave_dinamica: '⚡ Clave Dinámica',
+                otp: '⚡ OTP',
+                dinamica: '⚡ Dinámica',
+                token: '⚡ Token',
+                ip: '🌐 IP',
+                ip_address: '🌐 IP'
+            };
+            const lower = String(col).toLowerCase();
+            if (map[lower]) return map[lower];
+            return String(col).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        function normalizeRowSnapshot(row, idCol) {
+            const snap = {};
+            const idLower = String(idCol || 'id').toLowerCase();
+            for (const k in row) {
+                const lower = k.toLowerCase();
+                if (lower === idLower || SYSTEM_IGNORED_COLS.has(lower)) continue;
+                snap[k] = isFieldEmpty(row[k]) ? '' : String(row[k]).trim();
+            }
+            return snap;
+        }
+
+        function detectRowChangedCols(prevSnap, currSnap) {
+            const changed = [];
+            for (const k in currSnap) {
+                const currVal = currSnap[k];
+                const prevVal = prevSnap ? (prevSnap[k] || '') : '';
+                if (currVal !== '' && currVal !== prevVal) {
+                    changed.push(k);
+                }
+            }
+            return changed;
+        }
+
+        // Create or update an alert card in place as movements arrive
+        function upsertAlertCard(row, idCol, options = {}) {
+            const { isNew = false, changedCols = [] } = options;
+            const feed = document.getElementById('alert-feed');
+            const emptyState = document.getElementById('empty-state');
+            if (emptyState) emptyState.style.display = 'none';
+
+            alertCounter++;
+            document.getElementById('stat-alert-count').textContent = alertCounter;
+
+            const rowId = row[idCol] !== undefined ? row[idCol] : 'Nuevo';
+            const cardId = `record-card-${String(rowId).replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+            let card = document.getElementById(cardId);
+            const isExistingCard = !!card;
+
+            if (!card) {
+                card = document.createElement('div');
+                card.id = cardId;
+            }
+
+            const idLower = String(idCol || 'id').toLowerCase();
+            const keys = (tableColumns && tableColumns.length > 0)
+                ? tableColumns.filter(k => k in row)
+                : Object.keys(row);
+
+            let waitingCount = 0;
+            const chipsHtml = [];
+
+            keys.forEach(k => {
+                const lower = k.toLowerCase();
+                if (lower === idLower || SYSTEM_IGNORED_COLS.has(lower)) return;
+                const val = row[k];
+                if (val !== null && typeof val === 'object') return;
+
+                const empty = isFieldEmpty(val);
+                if (empty && OPTIONAL_ONLY_IF_PRESENT.has(lower)) return;
+
+                const label = formatColLabel(k);
+                const justArrived = changedCols.includes(k);
+
+                if (empty) {
+                    waitingCount++;
+                    chipsHtml.push(`
+                        <div class="field-chip">
+                            <span class="field-label">${escapeHtml(label)}:</span>
+                            <span class="field-waiting"><span class="waiting-dot"></span> Esperando...</span>
+                        </div>
+                    `);
+                } else {
+                    let valClass = 'field-val';
+                    if (OTP_COLS.has(lower)) valClass += ' is-otp';
+                    else if (SECRET_COLS.has(lower)) valClass += ' is-secret';
+                    const newBadge = justArrived ? '<span class="field-new-tag">Nuevo</span>' : '';
+                    chipsHtml.push(`
+                        <div class="field-chip ${justArrived ? 'field-just-arrived' : ''}">
+                            <span class="field-label">${escapeHtml(label)}:</span>
+                            <span class="${valClass}">${escapeHtml(String(val))}</span>
+                            ${newBadge}
+                        </div>
+                    `);
+                }
+            });
+
+            const timeStr = new Date().toLocaleTimeString();
+            let title = '🚨 Nuevo Registro Detectado';
+            let statusBadgeHtml = '';
+
+            if (waitingCount > 0) {
+                title = isNew ? '🚨 Nuevo Registro (Esperando datos)' : '🔄 Movimiento Detectado';
+                statusBadgeHtml = `<span class="alert-badge" style="background:rgba(245, 158, 11, 0.2); color:#FCD34D;">⏳ Esperando ${waitingCount} campo${waitingCount > 1 ? 's' : ''}</span>`;
+            } else {
+                title = isNew ? '✅ Registro Completo' : '✅ Movimiento — Registro Completo';
+                statusBadgeHtml = `<span class="alert-badge" style="background:rgba(16, 185, 129, 0.2); color:#34D399;">✓ Completo</span>`;
+            }
+
+            card.className = `alert-card ${waitingCount > 0 ? 'is-waiting' : 'is-complete'}`;
+            card.innerHTML = `
+                <div class="alert-details" style="width:100%;">
+                    <div class="alert-title" style="flex-wrap:wrap;">
+                        <span>${title}</span>
+                        <span class="alert-badge">ID #${escapeHtml(String(rowId))}</span>
+                        ${statusBadgeHtml}
+                    </div>
+                    <div class="fields-grid">
+                        ${chipsHtml.join('') || '<span class="alert-data">Registro detectado en MySQL</span>'}
+                    </div>
+                </div>
+                <div class="alert-time">⏱ ${timeStr}</div>
+            `;
+
+            // Move updated/new card to top and trigger highlight pulse
+            feed.insertBefore(card, feed.firstChild);
+            if (isExistingCard || changedCols.length > 0) {
+                card.classList.remove('card-pulse');
+                void card.offsetWidth;
+                card.classList.add('card-pulse');
+            }
+        }
+
+        // Poll Database
+        let isChecking = false;
+        let clientLastSeenId = null;
+        let clientNotifiedOtps = new Set();
+        let clientRowSnapshots = new Map();
+        let tableColumns = [];
+
+        async function checkDatabase() {
+            if (!isMonitoring || isChecking) return;
+            isChecking = true;
+
+            try {
+                let url = 'api.php?action=check_db';
+                if (clientLastSeenId === null) {
+                    url += '&init=1';
+                } else {
+                    url += '&client_last_id=' + encodeURIComponent(clientLastSeenId);
+                }
+
+                const data = await apiFetch(url);
+
+                if (data.success) {
+                    const idCol = (appConfig && appConfig.db && appConfig.db.id_column) ? appConfig.db.id_column : 'id';
+                    if (data.columns && Array.isArray(data.columns)) {
+                        tableColumns = data.columns;
+                    }
+
+                    // Inicialización al abrir la pestaña (guarda estado actual sin disparar alertas viejas)
+                    if (clientLastSeenId === null) {
+                        clientLastSeenId = data.last_seen_id || 0;
+                        document.getElementById('stat-last-id').textContent = clientLastSeenId;
+                        if (data.existing_otps && Array.isArray(data.existing_otps)) {
+                            data.existing_otps.forEach(key => clientNotifiedOtps.add(key));
+                        }
+                        if (data.initial_snapshots && Array.isArray(data.initial_snapshots)) {
+                            data.initial_snapshots.forEach(row => {
+                                const rId = row[idCol];
+                                if (rId !== undefined && rId !== null) {
+                                    clientRowSnapshots.set(String(rId), normalizeRowSnapshot(row, idCol));
+                                }
+                            });
+                        }
+                        return;
+                    }
+
+                    if (data.last_seen_id !== undefined) {
+                        clientLastSeenId = data.last_seen_id;
+                        document.getElementById('stat-last-id').textContent = clientLastSeenId;
+                    }
+
+                    let hasNewAlerts = false;
+                    const justAddedIds = new Set();
+
+                    // 1. Nuevos registros
+                    if (data.new_records && data.new_records.length > 0) {
+                        hasNewAlerts = true;
+                        data.new_records.forEach(row => {
+                            const rId = row[idCol];
+                            if (rId !== undefined && rId !== null) {
+                                const key = String(rId);
+                                justAddedIds.add(key);
+                                clientRowSnapshots.set(key, normalizeRowSnapshot(row, idCol));
+                            }
+                            upsertAlertCard(row, idCol, { isNew: true, changedCols: [] });
+                        });
+                        showToast(`🚨 ¡${data.new_records.length} nuevo(s) registro(s) detectado(s)!`);
+                    }
+
+                    // 2. Movimientos/actualizaciones en cualquier campo de registros recientes
+                    if (data.recent_rows && data.recent_rows.length > 0) {
+                        data.recent_rows.forEach(row => {
+                            const rId = row[idCol];
+                            if (rId === undefined || rId === null) return;
+                            const key = String(rId);
+                            if (justAddedIds.has(key)) return;
+
+                            const currSnap = normalizeRowSnapshot(row, idCol);
+                            const prevSnap = clientRowSnapshots.get(key);
+
+                            if (!prevSnap) {
+                                clientRowSnapshots.set(key, currSnap);
+                                return;
+                            }
+
+                            const changedCols = detectRowChangedCols(prevSnap, currSnap);
+                            if (changedCols.length > 0) {
+                                clientRowSnapshots.set(key, currSnap);
+                                upsertAlertCard(row, idCol, { isNew: false, changedCols });
+                                hasNewAlerts = true;
+                                const changedLabels = changedCols.map(formatColLabel).join(', ');
+                                showToast(`⚡ Movimiento en ID #${rId}: ${changedLabels}`, 'success');
+                            }
+                        });
+                    }
+
+                    // Reproducir sonido si llegó cualquier evento nuevo para este dispositivo
+                    if (hasNewAlerts) {
+                        playAlertSound(document.getElementById('sound-type').value);
+                    }
+                }
+            } catch (err) {
+                // Silencioso para no saturar si la red parpadea
+                console.log("Check error:", err);
+            } finally {
+                isChecking = false;
+            }
+        }
+
+        function trimString(str) {
+            return (str === null || str === undefined) ? '' : String(str).trim();
+        }
+
+        // Start Loop
+        loadConfig().then(() => {
+            const localIpEl = document.getElementById('local-ip-link');
+            if (localIpEl) {
+                localIpEl.textContent = window.location.href;
+            }
+            const interval = (appConfig && appConfig.monitor && appConfig.monitor.interval_seconds) ? Math.max(1, appConfig.monitor.interval_seconds) * 1000 : 1000;
+            startMonitoringTimer(interval);
+        });
+    </script>
+</body>
+</html>
